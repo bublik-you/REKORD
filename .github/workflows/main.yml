@@ -1,1 +1,69 @@
+name: Publish Skillmarket
 
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/main.yml
+      - skillmarket/**
+      - dist/fonts/golos*
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: skillmarket-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: skillmarket/package-lock.json
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: npm --prefix skillmarket ci
+      - run: npm --prefix skillmarket run typecheck
+      - run: npm --prefix skillmarket test
+      - name: Build Skillmarket
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: npm --prefix skillmarket run build:pages -- "$BASE_PATH"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: work/skillmarket-pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Check published Skillmarket
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          site_url="${SITE_URL%/}/"
+          curl --fail --location --silent --show-error --retry 8 --retry-all-errors --retry-delay 4 --max-time 10 "${site_url}" -o "$RUNNER_TEMP/skillmarket.html"
+          grep -q '<title>Skillmarket' "$RUNNER_TEMP/skillmarket.html"
+          curl --fail --location --silent --show-error --max-time 10 "${site_url}demo/" -o "$RUNNER_TEMP/skillmarket-demo.html"
+          grep -q 'Деморежим' "$RUNNER_TEMP/skillmarket-demo.html"
+          content_type="$(curl --fail --location --silent --show-error --max-time 10 -o /dev/null -w '%{content_type}' "${site_url}assets/app.js")"
+          case "$content_type" in
+            text/javascript*|application/javascript*) ;;
+            *) printf 'Unexpected app.js media type: %s\n' "$content_type"; exit 1 ;;
+          esac
+          curl --fail --location --silent --show-error --max-time 10 "${site_url}catalog.json" -o "$RUNNER_TEMP/skillmarket-catalog.json"
+          jq -e 'type == "array"' "$RUNNER_TEMP/skillmarket-catalog.json" >/dev/null
+          printf 'Verified Skillmarket at %s\n' "$site_url"

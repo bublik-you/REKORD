@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Skillmarket — афиша бесплатных очных бизнес-событий Новосибирска.">
+  <title>Skillmarket — бесплатные бизнес-события Новосибирска</title>
+  <link rel="stylesheet" href="/assets/fonts/golos.css">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script type="module" src="/assets/app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#app">К содержимому</a>
+  <header class="site-header">
+    <div class="shell header-layout">
+      <a class="brand" data-home href="/" aria-label="Skillmarket, афиша"><!-- brand-logo --><span>skillmarket</span></a>
+      <nav class="desktop-nav" aria-label="Основная навигация">
+        <a data-nav="home" data-home href="/">Афиша</a>
+        <a data-nav="favorites" data-favorites href="/favorites">Избранное</a>
+      </nav>
+      <span class="header-city" data-city>Новосибирск</span>
+      <button class="header-interests" type="button" data-action="interests">Интересы</button>
+    </div>
+  </header>
+  <div class="demo-banner" id="demo-banner" hidden>
+    <div class="shell demo-banner-layout"><span><strong>Деморежим</strong> · Вымышленные события</span><a href="/" aria-label="Выйти из деморежима">Выйти</a></div>
+  </div>
+  <main id="app" class="shell" tabindex="-1" aria-busy="true">
+    <section class="initial-loading" role="status">Загружаем афишу…</section>
+    <noscript>Включите JavaScript, чтобы пользоваться афишей.</noscript>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-layout"><span>skillmarket</span><a href="/demo" id="footer-link">Деморежим</a></div>
+  </footer>
+  <nav class="mobile-nav" aria-label="Основная навигация">
+    <a data-nav="home" data-home href="/">Афиша</a>
+    <a data-nav="favorites" data-favorites href="/favorites">Избранное</a>
+    <button type="button" data-action="interests">Интересы</button>
+  </nav>
+  <dialog id="interests-dialog" aria-labelledby="interests-title"></dialog>
+  <dialog id="filters-dialog" aria-labelledby="filters-title"></dialog>
+  <dialog id="share-dialog" aria-labelledby="share-title"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
