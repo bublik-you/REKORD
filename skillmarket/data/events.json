@@ -26,6 +26,7 @@
     "registrationMode": "google-form",
     "registrationUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdN6XrdDRBtES4bWZlud2BL0cFgtL3uYfgDmWCRX3WN7cWG_w/viewform?usp=publish-editor",
     "registrationStatus": "open",
+    "capacity": 20,
     "registrationSuccessMessage": "Вы зарегистрированы! Ждём вас 15 декабря в 17:00 в пространстве „Этаж“",
     "format": "platform-game",
     "attendanceMode": "in-person",

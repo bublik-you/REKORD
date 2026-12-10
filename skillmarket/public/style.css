@@ -580,6 +580,8 @@ dialog::backdrop { background: #22183778; }
 .contact-list { display: flex; flex-wrap: wrap; gap: 9px 13px; }
 .registration-panel { scroll-margin-top: 16px; }
 .registration-note { margin-bottom: 14px; }
+.registration-availability { margin-bottom: 12px; padding: 10px 12px; border-radius: 9px; color: var(--purple-dark); background: var(--lilac); font-weight: 650; }
+.registration-availability:is([data-state="full"], [data-state="closed"]) { color: #7a354b; background: #f9eaf0; }
 .registration-form { display: grid; gap: 12px; max-width: 460px; }
 .registration-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .registration-field label { font-size: 14px; font-weight: 650; }

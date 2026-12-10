@@ -1,4 +1,5 @@
 const FIELD_TITLES = { firstName: 'Имя', lastName: 'Фамилия', age: 'Возраст' };
+const CAPACITY = 20;
 
 function openRegistrationForm_(properties) {
   const formId = properties.getProperty('SKILLMARKET_FORM_ID');
@@ -26,11 +27,43 @@ function questionIds_(form) {
 function checkSkillmarketForm() {
   const form = openRegistrationForm_(PropertiesService.getScriptProperties());
   const ids = questionIds_(form);
-  Logger.log({ ids, acceptingResponses: form.isAcceptingResponses() });
+  Logger.log({ ids, capacity: CAPACITY, registered: form.getResponses().length, acceptingResponses: form.isAcceptingResponses() });
 }
 
 function result_(data) {
   return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function availability_(form, closesAt, registered = form.getResponses().length) {
+  const remaining = Math.max(0, CAPACITY - registered);
+  const state = remaining === 0 ? 'full' : Date.now() >= closesAt || !form.isAcceptingResponses() ? 'closed' : 'open';
+  return { capacity: CAPACITY, registered, remaining, state };
+}
+
+function closeFullForm_(form, registered) {
+  if (registered >= CAPACITY && form.isAcceptingResponses()) form.setAcceptingResponses(false);
+}
+
+// Run once as the form owner to cover responses sent through the public Google Form.
+function installCapacityTrigger() {
+  const form = openRegistrationForm_(PropertiesService.getScriptProperties());
+  const installed = ScriptApp.getProjectTriggers().some((trigger) =>
+    trigger.getHandlerFunction() === 'closeFullFormOnSubmit' && trigger.getTriggerSourceId() === form.getId()
+  );
+  if (!installed) ScriptApp.newTrigger('closeFullFormOnSubmit').forForm(form).onFormSubmit().create();
+  closeFullFormOnSubmit();
+}
+
+function closeFullFormOnSubmit(event) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30_000);
+  try {
+    const form = openRegistrationForm_(PropertiesService.getScriptProperties());
+    if (event?.source && event.source.getId() !== form.getId()) return;
+    closeFullForm_(form, form.getResponses().length);
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function doPost(event) {
@@ -40,6 +73,11 @@ function doPost(event) {
     const input = JSON.parse(event.postData.contents);
     if (!secret || input?.secret !== secret || input.eventSlug !== properties.getProperty('SKILLMARKET_EVENT_SLUG')) {
       return result_({ ok: false, code: 'access' });
+    }
+    const closesAt = Date.parse(properties.getProperty('SKILLMARKET_CLOSES_AT') || '');
+    if (!Number.isFinite(closesAt)) return result_({ ok: false, code: 'configuration' });
+    if (input.action === 'status') {
+      return result_({ ok: true, availability: availability_(openRegistrationForm_(properties), closesAt) });
     }
     if (!/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i.test(input.requestId)) {
       return result_({ ok: false, code: 'input' });
@@ -60,10 +98,10 @@ function doPost(event) {
       if (previous === 'pending') return result_({ ok: false, code: 'unconfirmed' });
       if (previous) return result_({ ok: true, requestId, responseId: previous });
 
-      const closesAt = Date.parse(properties.getProperty('SKILLMARKET_CLOSES_AT') || '');
-      if (!Number.isFinite(closesAt)) return result_({ ok: false, code: 'configuration' });
       const form = openRegistrationForm_(properties);
-      if (Date.now() >= closesAt || !form.isAcceptingResponses()) return result_({ ok: false, code: 'closed' });
+      // Check the same form that stores the response while submissions are serialized.
+      const availability = availability_(form, closesAt);
+      if (availability.state !== 'open') return result_({ ok: false, code: availability.state, availability });
 
       const answers = { firstName, lastName, age: String(input.age) };
       const ids = questionIds_(form);
@@ -77,7 +115,13 @@ function doPost(event) {
       const responseId = response.submit().getId();
       if (!responseId) return result_({ ok: false, code: 'unconfirmed' });
       properties.setProperty(key, responseId);
-      return result_({ ok: true, requestId, responseId });
+      const registered = availability.registered + 1;
+      try {
+        closeFullForm_(form, registered);
+      } catch {
+        console.warn('Ответ сохранён. Закрыть Google Форму при заполнении не удалось.');
+      }
+      return result_({ ok: true, requestId, responseId, availability: availability_(form, closesAt, registered) });
     } finally {
       lock.releaseLock();
     }

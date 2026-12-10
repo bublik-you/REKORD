@@ -289,16 +289,18 @@ function registrationAction(event, now, demo) {
 function registrationSection(event, now, endpoint) {
   const title = '<h2 id="registration-title">Регистрация на мероприятие</h2>';
   const section = '<section class="detail-section registration-panel" id="registration" aria-labelledby="registration-title" tabindex="-1">';
+  const limited = event.capacity !== null;
   if (registrationState(event, now) !== 'open' || !event.registrationUrl) {
     return `${section}${title}<p class="muted">Регистрация закрыта.</p></section>`;
   }
   if (!endpoint) {
     return `${section}${title}
-      <p class="muted registration-note">Для записи заполните опубликованную Google Форму организатора.</p>
+      <p class="muted registration-note">${limited ? 'Текущее число свободных мест пока недоступно. Запись проходит через Google Форму.' : 'Для записи заполните опубликованную Google Форму организатора.'}</p>
       ${externalLink(event.registrationUrl, 'Открыть Google Форму', 'button button-primary')}
     </section>`;
   }
   return `${section}${title}
+    ${limited ? '<p class="registration-availability" data-registration-availability role="status">Проверяем свободные места…</p>' : ''}
     <p class="muted registration-note">Ответы сохраняются в Google Форме организатора.</p>
     <form class="registration-form" data-registration-form method="post" novalidate>
       ${Object.entries(fieldLabels).map(([name, label]) => {
@@ -311,10 +313,10 @@ function registrationSection(event, now, endpoint) {
           <span id="register-${name}-error" class="field-error" data-field-error="${name}" hidden></span>
         </div>`;
       }).join('')}
-      <button class="button button-primary registration-submit" type="submit">Зарегистрироваться</button>
+      <button class="button button-primary registration-submit" type="submit"${limited ? ' disabled' : ''}>Зарегистрироваться</button>
     </form>
     <p class="registration-result" data-registration-result role="status" tabindex="-1" hidden></p>
-    ${externalLink(event.registrationUrl, 'Открыть в Google Форме', 'text-link registration-fallback')}
+    ${limited ? '' : externalLink(event.registrationUrl, 'Открыть в Google Форме', 'text-link registration-fallback')}
   </section>`;
 }
 
@@ -348,6 +350,7 @@ function locationSection(event, demo) {
 export function detailLayout(event, saved, now, demo, backUrl, backLabel, endpoint) {
   const registration = registrationState(event, now);
   const inPage = !demo && event.registrationMode === 'google-form';
+  const directFormSource = inPage && !!endpoint && event.capacity !== null && event.sourceUrl === event.registrationUrl;
   const status = statusLabel(event, now);
   const action = registrationAction(event, now, demo);
   const tags = (event.topics ?? []).map((topic) => `<span class="tag">${esc(TOPICS[topic])}</span>`).join('');
@@ -434,7 +437,7 @@ export function detailLayout(event, saved, now, demo, backUrl, backLabel, endpoi
             <h2>${inPage && !event.contacts ? 'Источник' : 'Контакты и источник'}</h2>
             ${!inPage || event.contacts ? organizerContacts(event, demo) : ''}
             ${demo ? '<p class="muted">Это вымышленное событие для демонстрации интерфейса.</p>' :
-              `${event.sourceUrl ? externalLink(event.sourceUrl, 'Официальный источник') : ''}
+              `${event.sourceUrl && !directFormSource ? externalLink(event.sourceUrl, 'Официальный источник') : ''}
                <p class="muted">Информация проверена ${esc(dateText(event.verifiedAt))}</p>`}
           </section>
         </div>

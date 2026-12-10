@@ -5,6 +5,7 @@ const fields = /** @type {const} */ (['firstName', 'lastName', 'age']);
 
 /** @typedef {{ firstName: string, lastName: string, age: number }} RegistrationFields */
 /** @typedef {Partial<Record<keyof typeof fieldLabels, string>>} FieldErrors */
+/** @typedef {{ capacity: number, registered: number, remaining: number, state: 'open' | 'full' | 'closed' }} RegistrationAvailability */
 
 /** @param {string | null | undefined} value */
 export function isPublishedGoogleForm(value) {
@@ -22,6 +23,18 @@ export function registrationEndpoint(value) {
 /** @param {unknown} value @returns {value is string} */
 export function isRequestId(value) {
   return typeof value === 'string' && /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i.test(value);
+}
+
+/** @param {unknown} value @returns {RegistrationAvailability | null} */
+export function registrationAvailability(value) {
+  if (!value || typeof value !== 'object') return null;
+  const { capacity, registered, remaining, state } = /** @type {Record<string, unknown>} */ (value);
+  if (typeof capacity !== 'number' || !Number.isSafeInteger(capacity) || capacity < 1 ||
+      typeof registered !== 'number' || !Number.isSafeInteger(registered) || registered < 0 ||
+      remaining !== Math.max(0, capacity - registered) ||
+      (state !== 'open' && state !== 'full' && state !== 'closed') ||
+      (remaining === 0) !== (state === 'full')) return null;
+  return { capacity, registered, remaining, state };
 }
 
 /** @param {unknown} input @returns {{ data: RegistrationFields | null, errors: FieldErrors }} */
@@ -50,11 +63,70 @@ export function bindRegistrationForm(form, endpoint, eventSlug, success) {
   const submit = form.querySelector('button[type="submit"]');
   const result = form.parentElement?.querySelector('[data-registration-result]');
   if (!(submit instanceof HTMLButtonElement) || !(result instanceof HTMLElement)) return;
+  const availability = form.parentElement?.querySelector('[data-registration-availability]');
   const inputs = form.querySelectorAll('input');
   let busy = false;
   let finished = false;
   let requestId = '';
   let previous = '';
+  let availabilityRequest = 0;
+  /** @type {RegistrationAvailability | null} */
+  let seats = null;
+  const statusUrl = new URL('status', endpoint);
+  statusUrl.searchParams.set('event', eventSlug);
+
+  function canRegister() {
+    return !availability || seats?.state === 'open';
+  }
+
+  function updateSubmit() {
+    if (submit instanceof HTMLButtonElement) submit.disabled = busy || finished || !canRegister();
+  }
+
+  /** @param {RegistrationAvailability | null} snapshot */
+  function showAvailability(snapshot) {
+    if (!(availability instanceof HTMLElement)) return;
+    seats = snapshot;
+    let message = 'Не удалось проверить свободные места. Счётчик обновится автоматически.';
+    if (snapshot) {
+      const count = `Записались ${snapshot.registered} из ${snapshot.capacity}.`;
+      if (snapshot.state === 'full') message = `Все места заняты. ${count}`;
+      else if (snapshot.state === 'closed') message = `Регистрация закрыта. ${count}`;
+      else message = `${count} Свободных мест: ${snapshot.remaining}.`;
+    }
+    if (availability.textContent !== message) availability.textContent = message;
+    availability.dataset.state = snapshot?.state ?? 'unavailable';
+    updateSubmit();
+  }
+
+  async function refreshAvailability() {
+    const sequence = ++availabilityRequest;
+    /** @type {RegistrationAvailability | null} */
+    let snapshot = null;
+    try {
+      const response = await fetch(statusUrl, { credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(12_000) });
+      if (response.ok) {
+        const answer = await response.json();
+        if (answer?.ok === true) snapshot = registrationAvailability(answer.availability);
+      }
+    } catch {
+      // The next poll retries the public status request.
+    }
+    if (sequence === availabilityRequest && form.isConnected) showAvailability(snapshot);
+  }
+
+  if (availability) {
+    const poll = () => {
+      if (!form.isConnected) {
+        clearInterval(interval);
+        document.removeEventListener('visibilitychange', poll);
+      } else if (!document.hidden) void refreshAvailability();
+    };
+    const interval = setInterval(poll, 15_000);
+    document.addEventListener('visibilitychange', poll);
+    updateSubmit();
+    poll();
+  }
 
   /** @param {string} message @param {'sending' | 'error' | 'success' | ''} state */
   function showResult(message, state) {
@@ -85,7 +157,7 @@ export function bindRegistrationForm(form, endpoint, eventSlug, success) {
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (busy || finished) return;
+    if (busy || finished || !canRegister()) return;
     const { data, errors } = validateRegistration(Object.fromEntries(new FormData(form)));
     for (const name of fields) showError(name, errors[name] ?? '');
     if (!data) {
@@ -119,9 +191,19 @@ export function bindRegistrationForm(form, endpoint, eventSlug, success) {
         credentials: 'omit',
       });
       const answer = await response.json();
+      const updatedSeats = registrationAvailability(answer?.availability);
+      if (availability && updatedSeats) {
+        availabilityRequest += 1;
+        showAvailability(updatedSeats);
+      }
       if (!response.ok || answer?.ok !== true || answer.saved !== true || answer.requestId !== requestId) {
-        if (answer?.code === 'closed') showResult('Регистрация закрыта.', 'error');
+        if (answer?.code === 'full') showResult('Все места заняты.', 'error');
+        else if (answer?.code === 'closed') showResult('Регистрация закрыта.', 'error');
         else showResult('Не удалось подтвердить запись. Повторите отправку.', 'error');
+        if (availability && !updatedSeats) {
+          if (answer?.code === 'full' || answer?.code === 'closed') showAvailability(null);
+          void refreshAvailability();
+        }
         return;
       }
       finished = true;
@@ -131,11 +213,12 @@ export function bindRegistrationForm(form, endpoint, eventSlug, success) {
       if (fallback instanceof HTMLElement) fallback.hidden = true;
       showResult(success, 'success');
       result.focus();
+      if (availability && !updatedSeats) void refreshAvailability();
     } catch {
       showResult('Не удалось подтвердить запись. Повторите отправку.', 'error');
     } finally {
       busy = false;
-      submit.disabled = finished;
+      updateSubmit();
       for (const input of inputs) input.readOnly = false;
       submit.textContent = 'Зарегистрироваться';
       form.removeAttribute('aria-busy');
