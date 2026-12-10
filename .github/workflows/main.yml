@@ -3,11 +3,10 @@ name: Publish Skillmarket
 on:
   push:
     branches: [main]
-    paths:
-      - .github/workflows/main.yml
-      - skillmarket/**
-      - dist/fonts/golos*
   workflow_dispatch:
+
+env:
+  SKILLMARKET_RELEASE: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
 
 permissions:
   contents: read
@@ -21,6 +20,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      catalog_sha: ${{ steps.build.outputs.catalog_sha }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -34,15 +35,20 @@ jobs:
       - run: npm --prefix skillmarket run typecheck
       - run: npm --prefix skillmarket test
       - name: Build Skillmarket
+        id: build
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
           SKILLMARKET_REGISTRATION_ENDPOINT: ${{ vars.SKILLMARKET_REGISTRATION_ENDPOINT }}
-        run: npm --prefix skillmarket run build:pages -- "$BASE_PATH"
+        run: |
+          npm --prefix skillmarket run build:pages -- "$BASE_PATH"
+          catalog_sha="$(sha256sum work/skillmarket-pages/catalog.json | cut -d ' ' -f 1)"
+          printf 'catalog_sha=%s\n' "$catalog_sha" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: work/skillmarket-pages
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -54,22 +60,37 @@ jobs:
       - name: Check published Skillmarket
         env:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
+          CATALOG_SHA: ${{ needs.build.outputs.catalog_sha }}
         run: |
           site_url="${SITE_URL%/}/"
-          curl --fail --location --silent --show-error --retry 8 --retry-all-errors --retry-delay 4 --max-time 10 "${site_url}" -o "$RUNNER_TEMP/skillmarket.html"
-          grep -q '<title>Skillmarket' "$RUNNER_TEMP/skillmarket.html"
-          curl --fail --location --silent --show-error --max-time 10 "${site_url}demo/" -o "$RUNNER_TEMP/skillmarket-demo.html"
-          grep -q 'Деморежим' "$RUNNER_TEMP/skillmarket-demo.html"
-          content_type="$(curl --fail --location --silent --show-error --max-time 10 -o /dev/null -w '%{content_type}' "${site_url}assets/app.js")"
+          marker="data-release=\"${SKILLMARKET_RELEASE}\""
+          version="?v=${SKILLMARKET_RELEASE}"
+          curl_options=(--fail --location --silent --show-error --max-time 10)
+
+          check_page() {
+            local path="$1"
+            for attempt in {1..12}; do
+              if curl "${curl_options[@]}" "${site_url}${path}" -o "$RUNNER_TEMP/skillmarket.html" &&
+                 grep -Fq "$marker" "$RUNNER_TEMP/skillmarket.html"; then
+                return 0
+              fi
+              sleep 5
+            done
+            printf 'Release %s is unavailable at %s%s\n' "$SKILLMARKET_RELEASE" "$site_url" "$path" >&2
+            return 1
+          }
+
+          check_page ''
+          check_page 'demo/'
+          content_type="$(curl "${curl_options[@]}" -o /dev/null -w '%{content_type}' "${site_url}assets/app.js${version}")"
           case "$content_type" in
             text/javascript*|application/javascript*) ;;
             *) printf 'Unexpected app.js media type: %s\n' "$content_type"; exit 1 ;;
           esac
-          curl --fail --location --silent --show-error --max-time 10 "${site_url}catalog.json" -o "$RUNNER_TEMP/skillmarket-catalog.json"
-          jq -e 'type == "array"' "$RUNNER_TEMP/skillmarket-catalog.json" >/dev/null
+          curl "${curl_options[@]}" "${site_url}catalog.json${version}" -o "$RUNNER_TEMP/skillmarket-catalog.json"
+          printf '%s  %s\n' "$CATALOG_SHA" "$RUNNER_TEMP/skillmarket-catalog.json" | sha256sum --check
           event_slug="$(jq -r '.[0].slug // empty' "$RUNNER_TEMP/skillmarket-catalog.json")"
           if [ -n "$event_slug" ]; then
-            curl --fail --location --silent --show-error --max-time 10 "${site_url}events/${event_slug}/" -o "$RUNNER_TEMP/skillmarket-event.html"
-            grep -q '<title>Skillmarket' "$RUNNER_TEMP/skillmarket-event.html"
+            check_page "events/${event_slug}/"
           fi
-          printf 'Verified Skillmarket at %s\n' "$site_url"
+          printf 'Verified Skillmarket release %s at %s\n' "$SKILLMARKET_RELEASE" "$site_url"

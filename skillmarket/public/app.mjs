@@ -1,6 +1,6 @@
 import { DATE_OPTIONS, FORMATS, GOALS, TOPICS, filterEvents, readFilters, writeFilters } from './domain.mjs';
 import { card, catalogLayout, countText, dateText, detailLayout, emptyState, esc, filterDialog, icon, interestDialog, interestLabels } from './views.mjs';
-import { basePath, onPages, siteRoute, siteUrl } from './site.mjs';
+import { basePath, onPages, siteRelease, siteRoute, siteUrl } from './site.mjs';
 import { bindRegistrationForm, registrationEndpoint } from './registration.mjs';
 
 /** @typedef {import('./domain.mjs').EventRecord} EventRecord */
@@ -108,7 +108,7 @@ async function pageRecords() {
   const time = new Date();
   const records = demo
     ? (await import('./demo.mjs')).demoEvents(time)
-    : await get(`${basePath}/catalog.json`);
+    : await get(`${basePath}/catalog.json?v=${encodeURIComponent(siteRelease)}`);
   if (!Array.isArray(records)) throw new Error('В сборке отсутствует каталог событий');
   return { events: records, now: time.toISOString() };
 }

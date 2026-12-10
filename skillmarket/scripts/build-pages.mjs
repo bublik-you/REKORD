@@ -9,6 +9,9 @@ const publicRoot = new URL('../public/', import.meta.url);
 const target = new URL('../../work/skillmarket-pages/', import.meta.url);
 const basePath = (process.argv[2] ?? '').replace(/\/$/, '');
 if (basePath && !/^(?:\/[a-z\d][a-z\d._-]*)+$/i.test(basePath)) throw new Error('Неверный префикс GitHub Pages');
+const release = process.env.SKILLMARKET_RELEASE ?? Date.now().toString(36);
+if (!/^[a-z\d-]{1,100}$/i.test(release)) throw new Error('Неверный идентификатор версии сайта');
+const version = `?v=${release}`;
 const endpoint = registrationEndpoint(process.env.SKILLMARKET_REGISTRATION_ENDPOINT);
 if (process.env.SKILLMARKET_REGISTRATION_ENDPOINT && !endpoint) throw new Error('Ожидается HTTPS-адрес обработчика регистрации');
 const registrationConfig = endpoint ? ` data-registration-endpoint="${endpoint}"` : '';
@@ -26,7 +29,7 @@ const routes = [
 ];
 
 const modules = ['app', 'calendar', 'demo', 'domain', 'records', 'registration', 'site', 'views'];
-const fonts = ['golos.css', 'golostext-OFL.txt', ...Array.from({ length: 6 }, (_, index) => `golos-${index}.ttf`)];
+const fonts = ['golostext-OFL.txt', ...Array.from({ length: 6 }, (_, index) => `golos-${index}.ttf`)];
 const fontRoot = new URL('../../dist/fonts/', import.meta.url);
 let logo = '';
 for (const name of ['logo.svg', 'logo.png', 'logo.webp']) {
@@ -40,11 +43,12 @@ for (const name of ['logo.svg', 'logo.png', 'logo.webp']) {
 }
 
 const template = await readFile(new URL('index.html', publicRoot), 'utf8');
+const fontStyles = await readFile(new URL('golos.css', fontRoot), 'utf8');
 const html = template
-  .replace('<html lang="ru">', `<html lang="ru" data-hosting="pages" data-base-path="${basePath}"${registrationConfig}>`)
+  .replace('<html lang="ru">', `<html lang="ru" data-hosting="pages" data-base-path="${basePath}" data-release="${release}"${registrationConfig}>`)
   .replace('<!-- brand-logo -->', logo ? `<img class="brand-logo" src="/assets/${logo}" alt="">` : '')
   .replace(/\b(href|src)="(\/[^"]*)"/g, (_, attribute, path) => {
-    const url = path.startsWith('/assets/') ? path.replace(/\.mjs$/, '.js') : `${path.replace(/\/$/, '')}/`;
+    const url = path.startsWith('/assets/') ? path.replace(/\.mjs$/, '.js') + version : `${path.replace(/\/$/, '')}/`;
     return `${attribute}="${basePath}${url}"`;
   });
 
@@ -52,11 +56,12 @@ await rm(target, { recursive: true, force: true });
 await mkdir(new URL('assets/fonts/', target), { recursive: true });
 await Promise.all([
   ...modules.map(async (name) => {
-    // The .js extension gives browser modules the standard JavaScript media type on GitHub Pages.
     const script = await readFile(new URL(`${name}.mjs`, publicRoot), 'utf8');
-    await writeFile(new URL(`assets/${name}.js`, target), script.replace(/(\.\/[a-z-]+)\.mjs\b/g, '$1.js'));
+    // Version nested imports as well as the module referenced from the HTML page.
+    await writeFile(new URL(`assets/${name}.js`, target), script.replace(/(\.\/[a-z-]+)\.mjs\b/g, '$1.js' + version));
   }),
   ...fonts.map((name) => cp(new URL(name, fontRoot), new URL(`assets/fonts/${name}`, target))),
+  writeFile(new URL('assets/fonts/golos.css', target), fontStyles.replace(/(golos-[0-5]\.ttf)\b/g, '$1' + version)),
   ...['style.css', ...(logo ? [logo] : [])].map((name) => cp(new URL(name, publicRoot), new URL(`assets/${name}`, target))),
   ...routes.map(async (route) => {
     const directory = new URL(route, target);

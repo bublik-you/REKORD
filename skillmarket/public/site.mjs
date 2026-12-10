@@ -1,5 +1,6 @@
 export const basePath = document.documentElement.dataset.basePath ?? '';
 export const onPages = document.documentElement.dataset.hosting === 'pages';
+export const siteRelease = document.documentElement.dataset.release ?? '';
 
 /** @param {string} route */
 export function siteUrl(route) {
