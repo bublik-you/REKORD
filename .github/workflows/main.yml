@@ -36,6 +36,7 @@ jobs:
       - name: Build Skillmarket
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SKILLMARKET_REGISTRATION_ENDPOINT: ${{ vars.SKILLMARKET_REGISTRATION_ENDPOINT }}
         run: npm --prefix skillmarket run build:pages -- "$BASE_PATH"
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -66,4 +67,9 @@ jobs:
           esac
           curl --fail --location --silent --show-error --max-time 10 "${site_url}catalog.json" -o "$RUNNER_TEMP/skillmarket-catalog.json"
           jq -e 'type == "array"' "$RUNNER_TEMP/skillmarket-catalog.json" >/dev/null
+          event_slug="$(jq -r '.[0].slug // empty' "$RUNNER_TEMP/skillmarket-catalog.json")"
+          if [ -n "$event_slug" ]; then
+            curl --fail --location --silent --show-error --max-time 10 "${site_url}events/${event_slug}/" -o "$RUNNER_TEMP/skillmarket-event.html"
+            grep -q '<title>Skillmarket' "$RUNNER_TEMP/skillmarket-event.html"
+          fi
           printf 'Verified Skillmarket at %s\n' "$site_url"

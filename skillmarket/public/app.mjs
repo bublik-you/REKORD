@@ -1,6 +1,7 @@
 import { DATE_OPTIONS, FORMATS, GOALS, TOPICS, filterEvents, readFilters, writeFilters } from './domain.mjs';
 import { card, catalogLayout, countText, dateText, detailLayout, emptyState, esc, filterDialog, icon, interestDialog, interestLabels } from './views.mjs';
 import { basePath, onPages, siteRoute, siteUrl } from './site.mjs';
+import { bindRegistrationForm, registrationEndpoint } from './registration.mjs';
 
 /** @typedef {import('./domain.mjs').EventRecord} EventRecord */
 /** @typedef {import('./domain.mjs').Filters} Filters */
@@ -22,6 +23,7 @@ const goalsDialog = element('#interests-dialog', HTMLDialogElement);
 const filtersDialog = element('#filters-dialog', HTMLDialogElement);
 const shareDialog = element('#share-dialog', HTMLDialogElement);
 const toast = element('#toast', HTMLElement);
+const registrationUrl = registrationEndpoint(document.documentElement.dataset.registrationEndpoint);
 const path = siteRoute(location.pathname);
 const demo = path === '/demo' || path.startsWith('/demo/');
 const home = demo ? '/demo' : '/';
@@ -485,7 +487,12 @@ function renderDetail() {
   const position = returnPosition();
   const back = position?.href ?? safeReturnUrl(stored('sessionStorage', catalogKey)) ?? siteUrl(home);
   app.innerHTML = detailLayout(detail, saved.has(detail.slug), now, demo, back,
-    siteRoute(new URL(back, location.origin).pathname) === favoritesUrl ? 'К избранному' : 'К афише');
+    siteRoute(new URL(back, location.origin).pathname) === favoritesUrl ? 'К избранному' : 'К афише', registrationUrl);
+  const form = app.querySelector('[data-registration-form]');
+  if (registrationUrl && form instanceof HTMLFormElement) {
+    bindRegistrationForm(form, registrationUrl, detail.slug, detail.registrationSuccessMessage ?? 'Вы зарегистрированы!');
+  }
+  if (location.hash === '#registration') app.querySelector('#registration')?.scrollIntoView();
   document.body.classList.add('has-booking');
 }
 

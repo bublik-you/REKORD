@@ -1,0 +1,7 @@
+name = "skillmarket-registration"
+main = "worker.mjs"
+compatibility_date = "2025-01-01"
+
+[vars]
+SKILLMARKET_SITE_ORIGIN = "https://bublik-you.github.io"
+SKILLMARKET_EVENT_SLUG = "skillmarket-intro"

@@ -1,5 +1,6 @@
 import { CITY, DATE_OPTIONS, FORMATS, GOALS, TOPICS, TIME_ZONE, isPast, recommendation, registrationState } from './domain.mjs';
 import { onPages, siteUrl } from './site.mjs';
+import { fieldLabels, nameLimit } from './registration.mjs';
 
 /** @typedef {import('./domain.mjs').EventRecord} EventRecord */
 /** @typedef {import('./domain.mjs').Interests} Interests */
@@ -24,6 +25,7 @@ const paths = {
   handshake: '<path d="m2 12 4-6 5 1 3-1 6 2 2 5-4 4-3 3-5-3-4-3M11 7l-4 5 2 1 4-3 5 7m-6-2 4 4"/>',
   coins: '<circle cx="9" cy="9" r="5"/><path d="M14 9a5 5 0 1 1-5 5m.5-7.5h-1v5"/>',
   users: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 1 1 0 6m5 9v-2a6 6 0 0 0-3-5"/>',
+  person: '<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/>',
   rocket: '<path d="M13 17c5-2 7-7 7-13-6 0-11 2-13 7l6 6ZM7 11 4 12l-1 4 6-2m4 3-1 3-4 1 2-6m-5 3-2 3"/><circle cx="15" cy="9" r="1"/>',
   ticket: '<path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4V6Zm11 2v2m0 4v2"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
@@ -102,7 +104,7 @@ function registrationRequired(event) {
 
 /** @param {EventRecord} event @param {boolean} detail */
 function cover(event, detail = false) {
-  const tone = [...event.slug].reduce((sum, character) => sum + character.charCodeAt(0), 0) % 5;
+  const tone = event.format === 'platform-game' ? 2 : [...event.slug].reduce((sum, character) => sum + character.charCodeAt(0), 0) % 5;
   return `<div class="event-cover tone-${tone}${detail ? ' detail-cover' : ''}">
     <div class="cover-type" aria-hidden="true">
       <span class="cover-organizer">${event.organizerLogo ? `<img alt="" src="${esc(event.organizerLogo)}" loading="lazy">` : ''}${esc(event.organizer)}</span>
@@ -273,11 +275,47 @@ function registrationAction(event, now, demo) {
     return `<span class="button button-unavailable">${esc(statusLabel(event, now))}</span>`;
   }
   if (status === 'open' && event.registrationUrl) {
+    if (!demo && event.registrationMode === 'google-form') {
+      return `<a class="button button-primary" href="#registration">Зарегистрироваться${icon('right')}</a>`;
+    }
     return demo ? `<a class="button button-primary" href="${siteUrl(`/demo/registration/${event.slug}`)}">Зарегистрироваться${icon('right')}</a>` :
       externalLink(event.registrationUrl, 'Зарегистрироваться', 'button button-primary');
   }
   if (status === 'not_required') return '<span class="button button-unavailable">Вход свободный</span>';
   return `<span class="button button-unavailable">${status === 'closed' ? 'Регистрация закрыта' : 'Запись не подтверждена'}</span>`;
+}
+
+/** @param {EventRecord} event @param {Date} now @param {string | null} endpoint */
+function registrationSection(event, now, endpoint) {
+  const title = '<h2 id="registration-title">Регистрация на мероприятие</h2>';
+  const section = '<section class="detail-section registration-panel" id="registration" aria-labelledby="registration-title" tabindex="-1">';
+  if (registrationState(event, now) !== 'open' || !event.registrationUrl) {
+    return `${section}${title}<p class="muted">Регистрация закрыта.</p></section>`;
+  }
+  if (!endpoint) {
+    return `${section}${title}
+      <p class="muted registration-note">Для записи заполните опубликованную Google Форму организатора.</p>
+      ${externalLink(event.registrationUrl, 'Открыть Google Форму', 'button button-primary')}
+    </section>`;
+  }
+  return `${section}${title}
+    <p class="muted registration-note">Ответы сохраняются в Google Форме организатора.</p>
+    <form class="registration-form" data-registration-form method="post" novalidate>
+      ${Object.entries(fieldLabels).map(([name, label]) => {
+        const attrs = name === 'age'
+          ? 'type="number" min="1" step="1" inputmode="numeric"'
+          : `type="text" maxlength="${nameLimit}" autocomplete="${name === 'firstName' ? 'given-name' : 'family-name'}"`;
+        return `<div class="registration-field">
+          <label for="register-${name}">${label}</label>
+          <input id="register-${name}" name="${name}" ${attrs} required aria-describedby="register-${name}-error">
+          <span id="register-${name}-error" class="field-error" data-field-error="${name}" hidden></span>
+        </div>`;
+      }).join('')}
+      <button class="button button-primary registration-submit" type="submit">Зарегистрироваться</button>
+    </form>
+    <p class="registration-result" data-registration-result role="status" tabindex="-1" hidden></p>
+    ${externalLink(event.registrationUrl, 'Открыть в Google Форме', 'text-link registration-fallback')}
+  </section>`;
 }
 
 /** @param {EventRecord} event @param {boolean} demo */
@@ -296,7 +334,8 @@ function organizerContacts(event, demo) {
 function locationSection(event, demo) {
   const route = event.address && !demo ? new URL('https://yandex.ru/maps/') : null;
   route?.searchParams.set('mode', 'routes');
-  route?.searchParams.set('rtext', `~${event.city}, ${event.address}`);
+  const address = event.city && !event.address?.startsWith(event.city) ? `${event.city}, ${event.address}` : event.address;
+  if (route && address) route.searchParams.set('rtext', `~${address}`);
   return `<section class="detail-section" aria-labelledby="venue-title">
     <h2 id="venue-title">${icon('pin')} Где пройдёт</h2>
     <dl class="facts">${datum('Площадка', event.venue)}${datum('Адрес', event.address)}
@@ -305,9 +344,10 @@ function locationSection(event, demo) {
   </section>`;
 }
 
-/** @param {EventRecord} event @param {boolean} saved @param {Date} now @param {boolean} demo @param {string} backUrl @param {string} backLabel */
-export function detailLayout(event, saved, now, demo, backUrl, backLabel) {
+/** @param {EventRecord} event @param {boolean} saved @param {Date} now @param {boolean} demo @param {string} backUrl @param {string} backLabel @param {string | null} endpoint */
+export function detailLayout(event, saved, now, demo, backUrl, backLabel, endpoint) {
   const registration = registrationState(event, now);
+  const inPage = !demo && event.registrationMode === 'google-form';
   const status = statusLabel(event, now);
   const action = registrationAction(event, now, demo);
   const tags = (event.topics ?? []).map((topic) => `<span class="tag">${esc(TOPICS[topic])}</span>`).join('');
@@ -315,10 +355,13 @@ export function detailLayout(event, saved, now, demo, backUrl, backLabel) {
   const calendarAction = onPages
     ? `<button class="button button-outline" type="button" data-action="calendar">${icon('calendar')}Добавить в календарь</button>`
     : `<a class="button button-outline" href="/api/${demo ? 'demo/' : ''}events/${event.slug}/calendar.ics" download>${icon('calendar')}Добавить в календарь</a>`;
-  const assistance = registration === 'open' ? demo ? 'Демонстрация перехода к записи' : 'Регистрация на сайте организатора' :
+  const assistance = registration === 'open' ? demo ? 'Демонстрация перехода к записи' : inPage ? 'По предварительной регистрации' : 'Регистрация на сайте организатора' :
     registration === 'not_required' ? 'Предварительная регистрация не требуется' : registration === 'closed' ? '' : 'Условия регистрации уточняются';
   const how = event.eventStatus !== 'scheduled' || isPast(event, now) ? status : registration === 'open' ?
     'Нужна предварительная регистрация' : registration === 'not_required' ? 'Регистрация не требуется' : status;
+  /** @type {Array<[string, number | null]>} */
+  const seats = [['Вместимость', event.capacity], ['Зарегистрировано', event.registeredCount], ['Свободных мест', event.remainingSeats]];
+  const seatRows = seats.filter(([, count]) => !inPage || count !== null).map(([label, count]) => datum(label, count)).join('');
   return `<a class="back-link" href="${esc(backUrl)}" data-return>${icon('left')}${esc(backLabel)}</a>
     <article class="event-detail">
       ${cover(event, true)}
@@ -340,58 +383,56 @@ export function detailLayout(event, saved, now, demo, backUrl, backLabel) {
               <button type="button" class="button button-outline" data-action="share">${icon('share')}Поделиться</button>
               ${availableCalendar ? calendarAction : ''}
             </div>
-            <dl class="seat-facts">
-              ${datum('Вместимость', event.capacity)}
-              ${datum('Зарегистрировано', event.registeredCount)}
-              ${datum('Свободных мест', event.remainingSeats)}
-            </dl>
+            ${seatRows ? `<dl class="seat-facts">${seatRows}</dl>` : ''}
           </div>
         </aside>
         <div class="detail-main">
           <section class="detail-section" aria-labelledby="when-title">
             <h2 id="when-title">${icon('calendar')} ${event.eventStatus === 'scheduled' ? 'Когда' : 'Когда планировалось'}</h2>
             <dl class="facts">
-              ${datum('Дата начала', dateText(event.startsAt))}${datum('Дата окончания', dateText(event.endsAt))}
-              ${datum('Начало', timeText(event.startsAt))}${datum('Завершение', timeText(event.endsAt))}
-              ${datum('Продолжительность', duration(event))}${datum('Часовой пояс', 'Новосибирск (UTC+7)')}
+              ${datum('Дата начала', dateText(event.startsAt))}${!inPage || event.endsAt ? datum('Дата окончания', dateText(event.endsAt)) : ''}
+              ${datum('Начало', timeText(event.startsAt))}${!inPage || event.endsAt ? datum('Завершение', timeText(event.endsAt)) : ''}
+              ${!inPage || event.endsAt ? datum('Продолжительность', duration(event)) : ''}${datum('Часовой пояс', 'Новосибирск (UTC+7)')}
             </dl>
           </section>
           ${locationSection(event, demo)}
           <section class="detail-section">
             <h2>О событии</h2><p class="multiline">${esc(event.description ?? event.shortDescription ?? missing)}</p>
-            <h3>Для кого</h3><p class="multiline">${esc(event.audience ?? missing)}</p>
+            ${!inPage || event.audience ? `<h3>Для кого</h3><p class="multiline">${esc(event.audience ?? missing)}</p>` : ''}
             <h3>Что получит участник</h3>
             ${event.benefits?.length ? `<ul class="benefits">${event.benefits.map((benefit) => `<li>${esc(benefit)}</li>`).join('')}</ul>` :
               `<p class="multiline">${esc(event.shortDescription ?? missing)}</p>`}
           </section>
           <section class="detail-section">
-            <h2>Программа</h2>
-            ${event.program?.length ? `<ol class="program">${event.program.map((item) => `<li>
-              <span class="program-time">${item.time ? timeText(item.time) : '—'}</span>
+            <h2>${event.format === 'platform-game' ? 'Что будет на встрече' : 'Программа'}</h2>
+            ${event.program?.length ? `<ol class="program">${event.program.map((item, index) => `<li>
+              <span class="${item.time ? 'program-time' : 'program-order'}" ${item.time ? '' : 'aria-hidden="true"'}>${item.time ? timeText(item.time) : index + 1}</span>
               <div><strong>${esc(item.title)}</strong>${item.description ? `<p class="multiline">${esc(item.description)}</p>` : ''}</div></li>`).join('')}</ol>` :
               '<p class="muted">Программа пока не опубликована.</p>'}
           </section>
           <section class="detail-section">
-            <h2>Спикеры</h2>
+            <h2>${event.speakers?.length === 1 ? 'Спикер' : 'Спикеры'}</h2>
             ${event.speakers?.length ? `<ul class="speaker-list">${event.speakers.map((speaker) => `<li>
-                ${speaker.photo ? `<img class="speaker-photo" src="${esc(speaker.photo)}" alt="" loading="lazy">` : ''}
+                ${speaker.photo ? `<img class="speaker-photo" src="${esc(speaker.photo)}" alt="" loading="lazy">` :
+                  `<span class="speaker-placeholder" aria-hidden="true">${icon('person')}</span>`}
                 <div><h3>${esc(speaker.name)}</h3>
                   ${speaker.role || speaker.company ? `<p class="muted">${esc([speaker.role, speaker.company].filter(Boolean).join(' · '))}</p>` : ''}
                   ${speaker.topic ? `<p><strong>${esc(speaker.topic)}</strong></p>` : ''}
                   ${speaker.bio ? `<p class="multiline">${esc(speaker.bio)}</p>` : ''}</div>
               </li>`).join('')}</ul>` : '<p class="muted">Организатор пока не опубликовал список спикеров.</p>'}
           </section>
+          ${inPage ? registrationSection(event, now, endpoint) : ''}
           <section class="detail-section">
             <h2>Условия посещения</h2>
             <p class="multiline">${esc(event.accessConditions?.summary ?? 'Участие бесплатное, вход открыт всем желающим.')}</p>
             <dl class="facts">
-              ${datum('Регистрация', how)}${datum('Срок записи', event.registrationDeadline ? `${dateText(event.registrationDeadline)}, ${timeText(event.registrationDeadline)}` : null)}
-              ${datum('Ограничения и требования', event.accessConditions?.restrictions ?? null)}
+              ${datum('Регистрация', how)}${!inPage || event.registrationDeadline ? datum('Срок записи', event.registrationDeadline ? `${dateText(event.registrationDeadline)}, ${timeText(event.registrationDeadline)}` : null) : ''}
+              ${!inPage || event.accessConditions?.restrictions ? datum('Ограничения и требования', event.accessConditions?.restrictions ?? null) : ''}
             </dl>
           </section>
           <section class="detail-section">
-            <h2>Контакты и источник</h2>
-            ${organizerContacts(event, demo)}
+            <h2>${inPage && !event.contacts ? 'Источник' : 'Контакты и источник'}</h2>
+            ${!inPage || event.contacts ? organizerContacts(event, demo) : ''}
             ${demo ? '<p class="muted">Это вымышленное событие для демонстрации интерфейса.</p>' :
               `${event.sourceUrl ? externalLink(event.sourceUrl, 'Официальный источник') : ''}
                <p class="muted">Информация проверена ${esc(dateText(event.verifiedAt))}</p>`}

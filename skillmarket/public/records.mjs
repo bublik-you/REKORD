@@ -1,4 +1,5 @@
 import { CITY, FORMATS, GOALS, TOPICS, catalogWindow, isDay, isPast, overlapsDays, searchText } from './domain.mjs';
+import { isPublishedGoogleForm } from './registration.mjs';
 
 /** @typedef {import('./domain.mjs').EventRecord} EventRecord */
 /** @typedef {Record<string, unknown>} Row */
@@ -178,6 +179,8 @@ export function normalizeEvent(value) {
     registrationUrl: url(row.registrationUrl, 'registrationUrl'),
     registrationStatus: choice(row.registrationStatus, 'registrationStatus', /** @type {const} */ (['open', 'closed', 'not_required'])),
     registrationDeadline: instant(row.registrationDeadline, 'registrationDeadline'),
+    registrationMode: choice(row.registrationMode, 'registrationMode', /** @type {const} */ (['google-form'])),
+    registrationSuccessMessage: string(row.registrationSuccessMessage, 'registrationSuccessMessage'),
     capacity: amount(row.capacity, 'capacity'),
     registeredCount: amount(row.registeredCount, 'registeredCount'),
     remainingSeats: amount(row.remainingSeats, 'remainingSeats'),
@@ -217,6 +220,9 @@ export function publicationIssues(event) {
   }
   if (!event.description && !event.shortDescription) issues.push('описание мероприятия');
   if (event.registrationStatus === 'open' && !event.registrationUrl) issues.push('официальная ссылка на открытую регистрацию');
+  if (event.registrationMode === 'google-form' && !isPublishedGoogleForm(event.registrationUrl)) {
+    issues.push('опубликованная ссылка Google Формы для участников');
+  }
   return issues;
 }
 

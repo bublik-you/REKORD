@@ -12,6 +12,8 @@ export const GOALS = {
 
 export const TOPICS = {
   business: 'Предпринимательство',
+  networking: 'Нетворкинг',
+  teamwork: 'Командная работа',
   marketing: 'Маркетинг',
   sales: 'Продажи',
   finance: 'Финансы',
@@ -29,6 +31,7 @@ export const FORMATS = {
   meetup: 'Открытая встреча',
   networking: 'Нетворкинг',
   pitch: 'Питч-сессия',
+  'platform-game': 'Знакомство с платформой и бизнес-игра',
 };
 
 export const DATE_OPTIONS = {
@@ -69,6 +72,7 @@ export const DATE_OPTIONS = {
  *   venue: string | null, address: string | null, floor: string | null, hall: string | null,
  *   price: number | null, currency: string | null, accessConditions: AccessConditions | null,
  *   registrationUrl: string | null, registrationStatus: RegistrationStatus | null, registrationDeadline: string | null,
+ *   registrationMode: 'google-form' | null, registrationSuccessMessage: string | null,
  *   capacity: number | null, registeredCount: number | null, remainingSeats: number | null,
  *   format: Format | null, attendanceMode: AttendanceMode | null, topics: Topic[] | null, goals: Goal[] | null,
  *   audience: string | null, benefits: string[] | null, program: ProgramItem[] | null,

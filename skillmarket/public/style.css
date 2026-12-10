@@ -570,10 +570,32 @@ dialog::backdrop { background: #22183778; }
 .program li:first-child, .speaker-list li:first-child { padding-top: 0; }
 .program li:last-child, .speaker-list li:last-child { padding-bottom: 0; border: 0; }
 .program-time { min-width: 45px; font-size: 14px; font-weight: 650; color: var(--purple-dark); }
+.program-order { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 8px; background: var(--lilac); font-size: 13px; font-weight: 700; color: var(--purple-dark); }
 .speaker-list h3 { margin: 0 0 4px; }
 .speaker-photo { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; }
+.speaker-placeholder { display: grid; place-items: center; flex: 0 0 56px; height: 56px; border-radius: 10px; color: var(--purple); background: var(--lilac); }
+.speaker-placeholder .icon { width: 25px; height: 25px; }
+.speaker-list li:has(.speaker-placeholder) { align-items: center; }
 .benefits { margin: 0; padding-left: 19px; }
 .contact-list { display: flex; flex-wrap: wrap; gap: 9px 13px; }
+.registration-panel { scroll-margin-top: 16px; }
+.registration-note { margin-bottom: 14px; }
+.registration-form { display: grid; gap: 12px; max-width: 460px; }
+.registration-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.registration-field label { font-size: 14px; font-weight: 650; }
+.registration-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 11px;
+  border: 1px solid #dcd5e6;
+  border-radius: 10px;
+  background: var(--surface);
+}
+.registration-field input[aria-invalid="true"] { border-color: #94244d; }
+.registration-fallback { margin-top: 12px; }
+.registration-result { margin-top: 13px; padding: 10px 12px; border-radius: 9px; color: var(--purple-dark); background: var(--lilac); }
+.registration-result[data-state="error"] { color: #7a354b; background: #f9eaf0; }
+.registration-result[data-state="success"] { font-weight: 650; }
 
 @media (max-width: 930px) {
   .event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

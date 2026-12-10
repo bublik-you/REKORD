@@ -1,1 +1,50 @@
-[]
+[
+  {
+    "id": "skillmarket-intro-2026-12-15",
+    "slug": "skillmarket-intro",
+    "title": "Знакомство со SkillMarket",
+    "shortDescription": "Познакомьтесь со SkillMarket, узнайте о возможностях платформы и примите участие в бизнес-игре, чтобы найти новые знакомства и проверить свои навыки решения сложных задач.",
+    "description": "На встрече мы подробно расскажем о сайте SkillMarket и возможностях, которые он открывает для пользователей.\n\nПосле знакомства с платформой проведём бизнес-игру. Она поможет познакомиться с другими участниками, попробовать себя в решении глобальных проблем и проверить, насколько хорошо вы находите выход из сложных ситуаций.",
+    "organizer": "SkillMarket",
+    "speakers": [{ "name": "Артем Павлов" }],
+    "startsAt": "2026-12-15T17:00:00+07:00",
+    "timezone": "Asia/Novosibirsk",
+    "city": "Новосибирск",
+    "venue": "«Этаж»",
+    "address": "Новосибирск, ул. Ленина, 71",
+    "price": 0,
+    "currency": "RUB",
+    "accessConditions": {
+      "summary": "Участие бесплатное, по предварительной регистрации.",
+      "freeAttendance": true,
+      "openToPublic": true,
+      "noPurchaseOrMembership": true,
+      "noEligibilityOrSelection": true,
+      "onsiteInCity": true,
+      "evidence": "Данные о встрече и опубликованная форма регистрации предоставлены организатором SkillMarket."
+    },
+    "registrationMode": "google-form",
+    "registrationUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdN6XrdDRBtES4bWZlud2BL0cFgtL3uYfgDmWCRX3WN7cWG_w/viewform?usp=publish-editor",
+    "registrationStatus": "open",
+    "registrationSuccessMessage": "Вы зарегистрированы! Ждём вас 15 декабря в 17:00 в пространстве „Этаж“",
+    "format": "platform-game",
+    "attendanceMode": "in-person",
+    "topics": ["business", "networking", "teamwork"],
+    "goals": ["learn", "skills"],
+    "benefits": [
+      "Узнать о возможностях SkillMarket",
+      "Познакомиться с участниками",
+      "Поучаствовать в бизнес-игре",
+      "Попробовать решать сложные задачи"
+    ],
+    "program": [
+      { "title": "Знакомство со SkillMarket и его возможностями" },
+      { "title": "Бизнес-игра" },
+      { "title": "Общение и новые знакомства" }
+    ],
+    "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdN6XrdDRBtES4bWZlud2BL0cFgtL3uYfgDmWCRX3WN7cWG_w/viewform?usp=publish-editor",
+    "verifiedAt": "2026-12-10",
+    "eventStatus": "scheduled",
+    "reviewStatus": "published"
+  }
+]

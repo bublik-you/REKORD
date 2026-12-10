@@ -3,11 +3,15 @@ import { fileURLToPath } from 'node:url';
 import { readCatalog } from '../lib/store.mjs';
 import { demoEvents } from '../public/demo.mjs';
 import { isPublic } from '../public/records.mjs';
+import { registrationEndpoint } from '../public/registration.mjs';
 
 const publicRoot = new URL('../public/', import.meta.url);
 const target = new URL('../../work/skillmarket-pages/', import.meta.url);
 const basePath = (process.argv[2] ?? '').replace(/\/$/, '');
 if (basePath && !/^(?:\/[a-z\d][a-z\d._-]*)+$/i.test(basePath)) throw new Error('Неверный префикс GitHub Pages');
+const endpoint = registrationEndpoint(process.env.SKILLMARKET_REGISTRATION_ENDPOINT);
+if (process.env.SKILLMARKET_REGISTRATION_ENDPOINT && !endpoint) throw new Error('Ожидается HTTPS-адрес обработчика регистрации');
+const registrationConfig = endpoint ? ` data-registration-endpoint="${endpoint}"` : '';
 
 const seed = await readCatalog(fileURLToPath(new URL('../data/events.json', import.meta.url)));
 const published = seed.filter(isPublic);
@@ -21,7 +25,7 @@ const routes = [
   ...sample.flatMap((event) => [`demo/events/${event.slug}/`, `demo/registration/${event.slug}/`]),
 ];
 
-const modules = ['app', 'calendar', 'demo', 'domain', 'records', 'site', 'views'];
+const modules = ['app', 'calendar', 'demo', 'domain', 'records', 'registration', 'site', 'views'];
 const fonts = ['golos.css', 'golostext-OFL.txt', ...Array.from({ length: 6 }, (_, index) => `golos-${index}.ttf`)];
 const fontRoot = new URL('../../dist/fonts/', import.meta.url);
 let logo = '';
@@ -37,7 +41,7 @@ for (const name of ['logo.svg', 'logo.png', 'logo.webp']) {
 
 const template = await readFile(new URL('index.html', publicRoot), 'utf8');
 const html = template
-  .replace('<html lang="ru">', `<html lang="ru" data-hosting="pages" data-base-path="${basePath}">`)
+  .replace('<html lang="ru">', `<html lang="ru" data-hosting="pages" data-base-path="${basePath}"${registrationConfig}>`)
   .replace('<!-- brand-logo -->', logo ? `<img class="brand-logo" src="/assets/${logo}" alt="">` : '')
   .replace(/\b(href|src)="(\/[^"]*)"/g, (_, attribute, path) => {
     const url = path.startsWith('/assets/') ? path.replace(/\.mjs$/, '.js') : `${path.replace(/\/$/, '')}/`;

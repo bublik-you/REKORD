@@ -165,6 +165,7 @@ test('конфигурация источников и каталог читаю
     const catalog = join(directory, 'catalog.json');
     const sources = join(directory, 'sources.json');
     await writeFile(sources, JSON.stringify([{ url: 'https://example.org/api/events', type: 'json' }]));
+    await writeFile(catalog, '[]');
     assert.equal((await readSources(sources))[0].type, 'json');
     await updateCatalog((events) => mergeRows(events, [workshop]), catalog);
     const original = await readFile(catalog, 'utf8');

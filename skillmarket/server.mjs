@@ -6,6 +6,7 @@ import { demoEvents } from './public/demo.mjs';
 import { isPublic, isUpcoming } from './public/records.mjs';
 import { readCatalog } from './lib/store.mjs';
 import { catalogWindow, isPast } from './public/domain.mjs';
+import { registrationEndpoint } from './public/registration.mjs';
 
 /** @typedef {import('node:http').IncomingMessage} Request */
 /** @typedef {import('node:http').ServerResponse} Response */
@@ -16,6 +17,7 @@ const fontsRoot = new URL('../dist/fonts/', import.meta.url);
 const assetTypes = {
   'app.mjs': 'text/javascript; charset=utf-8',
   'domain.mjs': 'text/javascript; charset=utf-8',
+  'registration.mjs': 'text/javascript; charset=utf-8',
   'site.mjs': 'text/javascript; charset=utf-8',
   'views.mjs': 'text/javascript; charset=utf-8',
   'style.css': 'text/css; charset=utf-8',
@@ -37,7 +39,11 @@ async function brandLogo() {
   return '';
 }
 
-const shell = page.replace('<!-- brand-logo -->', await brandLogo());
+const endpoint = registrationEndpoint(process.env.SKILLMARKET_REGISTRATION_ENDPOINT);
+if (process.env.SKILLMARKET_REGISTRATION_ENDPOINT && !endpoint) throw new Error('Ожидается HTTPS-адрес обработчика регистрации');
+const connectSources = endpoint ? `'self' ${new URL(endpoint).origin}` : "'self'";
+const shell = page.replace('<!-- brand-logo -->', await brandLogo())
+  .replace('<html lang="ru">', endpoint ? `<html lang="ru" data-registration-endpoint="${endpoint}">` : '<html lang="ru">');
 
 /** @param {Request} request @param {Response} response */
 function sendWith(request, response) {
@@ -48,7 +54,7 @@ function sendWith(request, response) {
       'Cache-Control': 'no-cache',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
-      'Content-Security-Policy': "default-src 'self'; img-src 'self' https:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+      'Content-Security-Policy': `default-src 'self'; connect-src ${connectSources}; img-src 'self' https:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`,
       ...headers,
     });
     response.end(request.method === 'HEAD' ? undefined : body);
