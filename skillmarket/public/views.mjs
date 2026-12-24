@@ -132,7 +132,7 @@ export function card(event, base, saved, now, interests, personalized) {
   const status = statusLabel(event, now);
   return `<article class="event-card">
     <a class="event-card-link" data-event-link href="${siteUrl(`${base}/events/${event.slug}`)}" aria-labelledby="event-${esc(event.slug)}">
-      <div class="card-media">${cover(event)}<span class="free-badge">${registrationRequired(event) ? 'Бесплатно по регистрации' : 'Бесплатно'}</span></div>
+      <div class="card-media">${cover(event)}<span class="free-badge">${event.accessConditions?.openToPublic === false ? 'Бесплатно при соблюдении условий' : registrationRequired(event) ? 'Бесплатно по регистрации' : 'Бесплатно'}</span></div>
       <div class="card-body">
         <div class="event-date"><span>${icon('calendar')}${esc(day)}</span>${event.startsAt ? `<span class="date-separator">·</span><time datetime="${event.startsAt}">${timeText(event.startsAt)}</time>` : ''}</div>
         <h2 id="event-${esc(event.slug)}">${esc(event.title)}</h2>
@@ -379,7 +379,7 @@ export function detailLayout(event, saved, now, demo, backUrl, backLabel, endpoi
         </div>
         <aside class="event-aside" aria-label="Участие в событии">
           <div class="booking-card">
-            <div class="price">0 ₽ <span>— бесплатно</span></div>
+            <div class="price">0 ₽ <span>— ${event.accessConditions?.openToPublic === false ? 'при соблюдении условий' : 'бесплатно'}</span></div>
             <div class="desktop-booking">${action}</div>
             ${assistance ? `<p class="booking-note">${esc(assistance)}</p>` : ''}
             <div class="detail-actions">

@@ -209,7 +209,8 @@ export function publicationIssues(event) {
     issues.push('подтверждённое бесплатное участие');
   }
   const admission = event.accessConditions;
-  if (admission?.openToPublic !== true || admission.noPurchaseOrMembership !== true || admission.noEligibilityOrSelection !== true) {
+  const disclosedEligibility = admission?.openToPublic === false && admission.noEligibilityOrSelection === false && !!admission.restrictions;
+  if ((!disclosedEligibility && (admission?.openToPublic !== true || admission.noEligibilityOrSelection !== true)) || admission?.noPurchaseOrMembership !== true) {
     issues.push('открытый вход без покупки, членства, специальных статусов и отбора');
   }
   if (event.city !== CITY || admission?.onsiteInCity !== true || !event.attendanceMode || event.attendanceMode === 'online') {

@@ -263,16 +263,17 @@
     "price": 0,
     "currency": "RUB",
     "accessConditions": {
-      "summary": "Бесплатно по регистрации. Условия участия и доступность билетов уточняйте у организатора.",
+      "summary": "Бесплатно по регистрации на сайте организатора.",
       "freeAttendance": true,
       "openToPublic": true,
       "noPurchaseOrMembership": true,
       "noEligibilityOrSelection": true,
       "onsiteInCity": true,
-      "evidence": "Дата, место и программа на странице организатора; бесплатное участие по регистрации указано в деловой афише: https://biznesmoskva.ru/cities/novosibirsk/events/nsk-sbw-kreacollab-20270216/. Уточните условия у организатора."
+      "evidence": "Дата, место и программа на странице организатора; бесплатное участие по регистрации указано в деловой афише: https://biznesmoskva.ru/cities/novosibirsk/events/nsk-sbw-kreacollab-20270216/. Уточните условия у организатора.",
+      "restrictions": "В форме регистрации требуется согласие на передачу персональных данных партнёрам и рекламодателям для информационных и рекламных рассылок."
     },
     "registrationUrl": "https://afisha.nethouse.ru/event/biznes-konferenciia-dlia-dizainerov-kreakollab-2027",
-    "registrationStatus": null,
+    "registrationStatus": "open",
     "format": "conference",
     "attendanceMode": "in-person",
     "topics": [
@@ -371,6 +372,50 @@
       "partners"
     ],
     "sourceUrl": "https://mbmexpo.ru/posetitelyam",
+    "verifiedAt": "2026-12-24",
+    "eventStatus": "scheduled",
+    "reviewStatus": "published"
+  },
+  {
+    "id": "shoesstar-sibir-2027",
+    "slug": "shoesstar-sibir-2027",
+    "title": "SHOESSTAR-Сибирь 2027",
+    "shortDescription": "Оптовая выставка обуви и аксессуаров с бесплатными бизнес-лекциями и мастер-классами для специалистов отрасли.",
+    "description": "Международная выставка обуви, кожгалантереи, аксессуаров и верхней одежды для владельцев магазинов, закупщиков и специалистов отрасли. В деловой программе — бесплатные лекции, семинары и мастер-классы.",
+    "organizer": "ООО «Шузстар»",
+    "startsAt": "2027-03-05T10:00:00+07:00",
+    "endsAt": "2027-03-07T18:00:00+07:00",
+    "timezone": "Asia/Novosibirsk",
+    "city": "Новосибирск",
+    "venue": "МВК «Новосибирск Экспоцентр»",
+    "address": "Новосибирск, ул. Станционная, 104",
+    "price": 0,
+    "currency": "RUB",
+    "accessConditions": {
+      "summary": "Бесплатный билет для профильных посетителей по предварительной регистрации.",
+      "restrictions": "Выставка предназначена для специалистов обувной и смежных отраслей. По данным афиши, организациям с непрофильным ОКВЭД вход не предусмотрен; уточните условия у организатора.",
+      "freeAttendance": true,
+      "openToPublic": false,
+      "noPurchaseOrMembership": true,
+      "noEligibilityOrSelection": false,
+      "onsiteInCity": true,
+      "evidence": "Организатор: бесплатный билет, форма заявки и даты — https://shoesstar.ru/ru/novosibirsk/visitors; условия профильного допуска — https://gorodzovet.ru/novosibirsk/ia-iubileinaia-mezhdunarodnaia-event12833815. Дата и время — https://shoesstarexhibitions.timepad.ru/event/4328835/ (данные поискового индекса)."
+    },
+    "registrationUrl": "https://shoesstar.ru/ru/novosibirsk/visitors",
+    "registrationStatus": null,
+    "format": "forum",
+    "attendanceMode": "in-person",
+    "topics": [
+      "business",
+      "sales",
+      "networking"
+    ],
+    "goals": [
+      "learn",
+      "skills",
+      "partners"
+    ],
+    "sourceUrl": "https://shoesstar.ru/ru/novosibirsk/visitors",
     "verifiedAt": "2026-12-24",
     "eventStatus": "scheduled",
     "reviewStatus": "published"

@@ -84,6 +84,9 @@ test('в основной каталог попадают только пров�
   }
   assert.equal(isPublic(postponed), true);
   assert.equal(isUpcoming(cancelled, now), false);
+  const restricted = { ...workshop, accessConditions: { ...workshop.accessConditions, openToPublic: false, noEligibilityOrSelection: false, restrictions: 'Для специалистов отрасли' } };
+  assert.equal(isPublic(restricted), true);
+  assert.equal(isPublic({ ...restricted, accessConditions: { ...restricted.accessConditions, restrictions: null } }), false);
 });
 
 test('времена с московским смещением переводятся точно, неподтверждённые места остаются null', () => {
