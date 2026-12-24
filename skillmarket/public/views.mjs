@@ -282,6 +282,7 @@ function registrationAction(event, now, demo) {
       externalLink(event.registrationUrl, 'Зарегистрироваться', 'button button-primary');
   }
   if (status === 'not_required') return '<span class="button button-unavailable">Вход свободный</span>';
+  if (status === null && event.registrationUrl) return externalLink(event.registrationUrl, 'Проверить регистрацию', 'button button-primary');
   return `<span class="button button-unavailable">${status === 'closed' ? 'Регистрация закрыта' : 'Запись не подтверждена'}</span>`;
 }
 

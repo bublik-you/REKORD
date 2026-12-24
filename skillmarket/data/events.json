@@ -6,7 +6,11 @@
     "shortDescription": "Познакомьтесь со SkillMarket, узнайте о возможностях платформы и примите участие в бизнес-игре, чтобы найти новые знакомства и проверить свои навыки решения сложных задач.",
     "description": "На встрече мы подробно расскажем о сайте SkillMarket и возможностях, которые он открывает для пользователей.\n\nПосле знакомства с платформой проведём бизнес-игру. Она поможет познакомиться с другими участниками, попробовать себя в решении глобальных проблем и проверить, насколько хорошо вы находите выход из сложных ситуаций.",
     "organizer": "SkillMarket",
-    "speakers": [{ "name": "Артем Павлов" }],
+    "speakers": [
+      {
+        "name": "Артем Павлов"
+      }
+    ],
     "startsAt": "2026-12-15T17:00:00+07:00",
     "timezone": "Asia/Novosibirsk",
     "city": "Новосибирск",
@@ -30,8 +34,15 @@
     "registrationSuccessMessage": "Вы зарегистрированы! Ждём вас 15 декабря в 17:00 в пространстве „Этаж“",
     "format": "platform-game",
     "attendanceMode": "in-person",
-    "topics": ["business", "networking", "teamwork"],
-    "goals": ["learn", "skills"],
+    "topics": [
+      "business",
+      "networking",
+      "teamwork"
+    ],
+    "goals": [
+      "learn",
+      "skills"
+    ],
     "benefits": [
       "Узнать о возможностях SkillMarket",
       "Познакомиться с участниками",
@@ -39,12 +50,284 @@
       "Попробовать решать сложные задачи"
     ],
     "program": [
-      { "title": "Знакомство со SkillMarket и его возможностями" },
-      { "title": "Бизнес-игра" },
-      { "title": "Общение и новые знакомства" }
+      {
+        "title": "Знакомство со SkillMarket и его возможностями"
+      },
+      {
+        "title": "Бизнес-игра"
+      },
+      {
+        "title": "Общение и новые знакомства"
+      }
     ],
     "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdN6XrdDRBtES4bWZlud2BL0cFgtL3uYfgDmWCRX3WN7cWG_w/viewform?usp=publish-editor",
     "verifiedAt": "2026-12-10",
+    "eventStatus": "scheduled",
+    "reviewStatus": "published"
+  },
+  {
+    "id": "klientskiy-servis-zima-2027",
+    "slug": "klientskiy-servis-zima-2027",
+    "title": "Клиентский сервис как главная ставка зимнего сезона",
+    "shortDescription": "Практикум о том, как удерживать клиентов, повышать лояльность и развивать сервис в зимний сезон. Участники разберут путь клиента и соберут прототип программы лояльности.",
+    "description": "Практикум о том, как удерживать клиентов, повышать лояльность и развивать сервис в зимний сезон. Участники разберут путь клиента и соберут прототип программы лояльности.",
+    "organizer": "Центр «Мой бизнес» Новосибирской области",
+    "speakers": [
+      {
+        "name": "Марина Шумкина"
+      }
+    ],
+    "startsAt": "2027-01-26T10:00:00+07:00",
+    "endsAt": "2027-01-26T14:00:00+07:00",
+    "timezone": "Asia/Novosibirsk",
+    "city": "Новосибирск",
+    "venue": "Центр «Мой бизнес», большой зал",
+    "address": "Новосибирск, ул. Сибревкома, 9, вход с ул. Ипподромской",
+    "price": 0,
+    "currency": "RUB",
+    "accessConditions": {
+      "summary": "Бесплатно. Приём заявок организатор планирует открыть 11 января 2027 года; для входа нужен QR-код после регистрации.",
+      "freeAttendance": true,
+      "openToPublic": true,
+      "noPurchaseOrMembership": true,
+      "noEligibilityOrSelection": true,
+      "onsiteInCity": true,
+      "evidence": "Организатор приглашает участников на очный практикум; центр сообщает, что все его мероприятия бесплатны: https://mbnso.ru/support/obuchenie/. Ограничений по статусу и отбору на странице события не указано."
+    },
+    "registrationUrl": "https://mbnso.ru/projects/seminary/klientskiy-servis-kak-glavnaya-stavka-zimnego-sezona-praktikum/",
+    "registrationStatus": null,
+    "format": "workshop",
+    "attendanceMode": "in-person",
+    "topics": [
+      "business",
+      "marketing",
+      "sales"
+    ],
+    "goals": [
+      "learn",
+      "skills"
+    ],
+    "sourceUrl": "https://mbnso.ru/projects/seminary/klientskiy-servis-kak-glavnaya-stavka-zimnego-sezona-praktikum/",
+    "verifiedAt": "2026-12-24",
+    "eventStatus": "scheduled",
+    "reviewStatus": "published"
+  },
+  {
+    "id": "marketpleysy-tri-zakona-2027",
+    "slug": "marketpleysy-tri-zakona-2027",
+    "title": "Маркетплейсы: три закона прибыльной торговли",
+    "shortDescription": "Тренинг о ценах, экономике товара, поведении покупателей и продвижении на маркетплейсах. В программе — карточки товаров, юнит-экономика и ответы на вопросы.",
+    "description": "Тренинг о ценах, экономике товара, поведении покупателей и продвижении на маркетплейсах. В программе — карточки товаров, юнит-экономика и ответы на вопросы.",
+    "organizer": "Центр «Мой бизнес» Новосибирской области",
+    "speakers": [
+      {
+        "name": "Елена Иванова"
+      }
+    ],
+    "startsAt": "2027-01-28T10:00:00+07:00",
+    "endsAt": "2027-01-28T14:00:00+07:00",
+    "timezone": "Asia/Novosibirsk",
+    "city": "Новосибирск",
+    "venue": "Центр «Мой бизнес», большой зал",
+    "address": "Новосибирск, ул. Сибревкома, 9, вход с ул. Ипподромской",
+    "price": 0,
+    "currency": "RUB",
+    "accessConditions": {
+      "summary": "Бесплатно. Приём заявок организатор планирует открыть 11 января 2027 года; для входа нужен QR-код после регистрации.",
+      "freeAttendance": true,
+      "openToPublic": true,
+      "noPurchaseOrMembership": true,
+      "noEligibilityOrSelection": true,
+      "onsiteInCity": true,
+      "evidence": "Организатор приглашает участников на очный практикум; центр сообщает, что все его мероприятия бесплатны: https://mbnso.ru/support/obuchenie/. Ограничений по статусу и отбору на странице события не указано."
+    },
+    "registrationUrl": "https://mbnso.ru/projects/seminary/marketpleysy-3-bazovykh-zakona-kotorye-pozvolyat-biznesu-ne-zaviset-ot-algoritmov-i-zarabatyvat-na-m/",
+    "registrationStatus": null,
+    "format": "training",
+    "attendanceMode": "in-person",
+    "topics": [
+      "business",
+      "marketing",
+      "sales"
+    ],
+    "goals": [
+      "learn",
+      "skills"
+    ],
+    "sourceUrl": "https://mbnso.ru/projects/seminary/marketpleysy-3-bazovykh-zakona-kotorye-pozvolyat-biznesu-ne-zaviset-ot-algoritmov-i-zarabatyvat-na-m/",
+    "verifiedAt": "2026-12-24",
+    "eventStatus": "scheduled",
+    "reviewStatus": "published"
+  },
+  {
+    "id": "kharizma-lidera-2027",
+    "slug": "kharizma-lidera-2027",
+    "title": "Харизма лидера: голос, тело и речь",
+    "shortDescription": "Практикум по ораторскому мастерству для предпринимателей, руководителей и экспертов: голос и язык тела, внимание аудитории, переговоры и работа с возражениями.",
+    "description": "Практикум по ораторскому мастерству для предпринимателей, руководителей и экспертов: голос и язык тела, внимание аудитории, переговоры и работа с возражениями.",
+    "organizer": "Центр «Мой бизнес» Новосибирской области",
+    "speakers": [
+      {
+        "name": "Марина Аверина"
+      }
+    ],
+    "startsAt": "2027-01-29T13:00:00+07:00",
+    "endsAt": "2027-01-29T17:00:00+07:00",
+    "timezone": "Asia/Novosibirsk",
+    "city": "Новосибирск",
+    "venue": "Центр «Мой бизнес», большой зал",
+    "address": "Новосибирск, ул. Сибревкома, 9, вход с ул. Ипподромской",
+    "price": 0,
+    "currency": "RUB",
+    "accessConditions": {
+      "summary": "Бесплатно. Приём заявок организатор планирует открыть 11 января 2027 года; для входа нужен QR-код после регистрации.",
+      "freeAttendance": true,
+      "openToPublic": true,
+      "noPurchaseOrMembership": true,
+      "noEligibilityOrSelection": true,
+      "onsiteInCity": true,
+      "evidence": "Организатор приглашает участников на очный практикум; центр сообщает, что все его мероприятия бесплатны: https://mbnso.ru/support/obuchenie/. Ограничений по статусу и отбору на странице события не указано."
+    },
+    "registrationUrl": "https://mbnso.ru/projects/seminary/kharizma-lidera-kak-cherez-golos-telo-i-rech-vesti-za-soboy-lyudey-praktikum-po-oratorskomu-masterst/",
+    "registrationStatus": null,
+    "format": "workshop",
+    "attendanceMode": "in-person",
+    "topics": [
+      "business",
+      "management"
+    ],
+    "goals": [
+      "learn",
+      "skills"
+    ],
+    "sourceUrl": "https://mbnso.ru/projects/seminary/kharizma-lidera-kak-cherez-golos-telo-i-rech-vesti-za-soboy-lyudey-praktikum-po-oratorskomu-masterst/",
+    "verifiedAt": "2026-12-24",
+    "eventStatus": "scheduled",
+    "reviewStatus": "published"
+  },
+  {
+    "id": "forum-masterov-2027",
+    "slug": "forum-masterov-2027",
+    "title": "Форум мастеров 2027",
+    "shortDescription": "Три дня мастер-классов для мастеров, прорабов и руководителей строительных команд: отделочные технологии, расчёт стоимости работ, поиск заказов, переговоры и управление бригадой.",
+    "description": "Три дня мастер-классов для мастеров, прорабов и руководителей строительных команд: отделочные технологии, расчёт стоимости работ, поиск заказов, переговоры и управление бригадой.",
+    "organizer": "ООО «Центр Экспо»",
+    "startsAt": "2027-02-16T10:00:00+07:00",
+    "endsAt": "2027-02-18T18:00:00+07:00",
+    "timezone": "Asia/Novosibirsk",
+    "city": "Новосибирск",
+    "venue": "МВК «Новосибирск Экспоцентр»",
+    "address": "Новосибирск, ул. Станционная, 104",
+    "price": 0,
+    "currency": "RUB",
+    "accessConditions": {
+      "summary": "Бесплатно по регистрации. Условия участия и доступность билетов уточняйте у организатора.",
+      "freeAttendance": true,
+      "openToPublic": true,
+      "noPurchaseOrMembership": true,
+      "noEligibilityOrSelection": true,
+      "onsiteInCity": true,
+      "evidence": "Страница организатора содержит дату и программу; афиша Nethouse указывает бесплатное посещение: https://afisha.nethouse.ru/all/stroitelstvo-remont."
+    },
+    "registrationUrl": "https://afisha.nethouse.ru/event/forum-masterov-2027",
+    "registrationStatus": null,
+    "format": "forum",
+    "attendanceMode": "in-person",
+    "topics": [
+      "business",
+      "management"
+    ],
+    "goals": [
+      "learn",
+      "skills",
+      "partners"
+    ],
+    "sourceUrl": "https://afisha.nethouse.ru/event/forum-masterov-2027",
+    "verifiedAt": "2026-12-24",
+    "eventStatus": "scheduled",
+    "reviewStatus": "published"
+  },
+  {
+    "id": "kreakollab-2027",
+    "slug": "kreakollab-2027",
+    "title": "КРЕАКОЛЛАБ-2027: бизнес-конференция для дизайнеров",
+    "shortDescription": "Конференция для дизайнеров и архитекторов: эксперты поделятся опытом работы над проектами и развития дизайн-бизнеса. Участники смогут задать вопросы спикерам.",
+    "description": "Конференция для дизайнеров и архитекторов: эксперты поделятся опытом работы над проектами и развития дизайн-бизнеса. Участники смогут задать вопросы спикерам.",
+    "organizer": "ООО «Центр Экспо»",
+    "startsAt": "2027-02-16T11:00:00+07:00",
+    "endsAt": "2027-02-18T17:00:00+07:00",
+    "timezone": "Asia/Novosibirsk",
+    "city": "Новосибирск",
+    "venue": "МВК «Новосибирск Экспоцентр»",
+    "address": "Новосибирск, ул. Станционная, 104",
+    "price": 0,
+    "currency": "RUB",
+    "accessConditions": {
+      "summary": "Бесплатно по регистрации. Условия участия и доступность билетов уточняйте у организатора.",
+      "freeAttendance": true,
+      "openToPublic": true,
+      "noPurchaseOrMembership": true,
+      "noEligibilityOrSelection": true,
+      "onsiteInCity": true,
+      "evidence": "Дата, место и программа на странице организатора; бесплатное участие по регистрации указано в деловой афише: https://biznesmoskva.ru/cities/novosibirsk/events/nsk-sbw-kreacollab-20270216/. Уточните условия у организатора."
+    },
+    "registrationUrl": "https://afisha.nethouse.ru/event/biznes-konferenciia-dlia-dizainerov-kreakollab-2027",
+    "registrationStatus": null,
+    "format": "conference",
+    "attendanceMode": "in-person",
+    "topics": [
+      "business",
+      "creative"
+    ],
+    "goals": [
+      "learn",
+      "skills",
+      "partners"
+    ],
+    "sourceUrl": "https://afisha.nethouse.ru/event/biznes-konferenciia-dlia-dizainerov-kreakollab-2027",
+    "verifiedAt": "2026-12-24",
+    "eventStatus": "scheduled",
+    "reviewStatus": "published"
+  },
+  {
+    "id": "sibirskaya-stroitelnaya-nedelya-2027",
+    "slug": "sibirskaya-stroitelnaya-nedelya-2027",
+    "title": "Сибирская строительная неделя 2027",
+    "shortDescription": "Форум-выставка строительных и отделочных материалов, оборудования и инженерных систем. Площадка для профессиональных встреч и поиска поставщиков и партнёров.",
+    "description": "Форум-выставка строительных и отделочных материалов, оборудования и инженерных систем. Площадка для профессиональных встреч и поиска поставщиков и партнёров.",
+    "organizer": "ООО «Центр Экспо»",
+    "startsAt": "2027-02-16T10:00:00+07:00",
+    "endsAt": "2027-02-19T18:00:00+07:00",
+    "timezone": "Asia/Novosibirsk",
+    "city": "Новосибирск",
+    "venue": "МВК «Новосибирск Экспоцентр»",
+    "address": "Новосибирск, ул. Станционная, 104",
+    "price": 0,
+    "currency": "RUB",
+    "accessConditions": {
+      "summary": "Бесплатно по регистрации. Условия участия и доступность билетов уточняйте у организатора.",
+      "freeAttendance": true,
+      "openToPublic": true,
+      "noPurchaseOrMembership": true,
+      "noEligibilityOrSelection": true,
+      "onsiteInCity": true,
+      "evidence": "Официальный сайт подтверждает даты и бесплатный электронный билет посетителя: https://sbweek.ru/informacziya-dlya-uchastnikov/. Условия отдельных мероприятий могут отличаться."
+    },
+    "registrationUrl": "https://sbweek.ru/posetit-vystavku/",
+    "registrationStatus": null,
+    "format": "forum",
+    "attendanceMode": "in-person",
+    "topics": [
+      "business",
+      "networking"
+    ],
+    "goals": [
+      "learn",
+      "skills",
+      "partners"
+    ],
+    "sourceUrl": "https://sbweek.ru/",
+    "verifiedAt": "2026-12-24",
     "eventStatus": "scheduled",
     "reviewStatus": "published"
   }
