@@ -330,5 +330,49 @@
     "verifiedAt": "2026-12-24",
     "eventStatus": "scheduled",
     "reviewStatus": "published"
+  },
+  {
+    "id": "dobycha-obogashchenie-modernizatsiya-2027",
+    "slug": "dobycha-obogashchenie-modernizatsiya-2027",
+    "title": "Добыча. Обогащение. Модернизация — 2027",
+    "shortDescription": "Международная выставка-форум оборудования и технологий для горнодобывающей отрасли: деловые встречи, конференции и мастер-классы.",
+    "description": "Выставка-форум для специалистов горнодобывающей и перерабатывающей промышленности, производителей и поставщиков оборудования. В программе — отраслевые встречи, конференции и мастер-классы. Отдельные форматы доступны только экспонентам.",
+    "organizer": "ООО «Центр Экспо»",
+    "startsAt": "2027-03-17T10:00:00+07:00",
+    "endsAt": "2027-03-19T18:00:00+07:00",
+    "timezone": "Asia/Novosibirsk",
+    "city": "Новосибирск",
+    "venue": "МВК «Новосибирск Экспоцентр»",
+    "address": "Новосибирск, ул. Станционная, 104",
+    "price": 0,
+    "currency": "RUB",
+    "accessConditions": {
+      "summary": "Бесплатный билет на посещение выставки доступен на сайте организатора. Условия отдельных мероприятий деловой программы уточняйте у организатора.",
+      "restrictions": "«День поставщика» — закрытый формат только для экспонентов.",
+      "freeAttendance": true,
+      "openToPublic": true,
+      "noPurchaseOrMembership": true,
+      "noEligibilityOrSelection": true,
+      "onsiteInCity": true,
+      "evidence": "Экспоцентр подтверждает бесплатный билет посетителя и даты: https://www.novosibexpo.ru/calendar/event/mezhdunarodnaya_vystavka-forum_dobycha_obogashchen.html. Часы работы указаны в афише: https://infopro54.ru/events/mezhdunarodnaya-vystavka-forum-dobycha-obogashhenie-modernizaciya/; условия закрытого формата — https://mbmexpo.ru/posetitelyam."
+    },
+    "registrationUrl": "https://mbmexpo.ru/posetitelyam#registration",
+    "registrationStatus": null,
+    "format": "forum",
+    "attendanceMode": "in-person",
+    "topics": [
+      "business",
+      "technology",
+      "networking"
+    ],
+    "goals": [
+      "learn",
+      "skills",
+      "partners"
+    ],
+    "sourceUrl": "https://mbmexpo.ru/posetitelyam",
+    "verifiedAt": "2026-12-24",
+    "eventStatus": "scheduled",
+    "reviewStatus": "published"
   }
 ]
